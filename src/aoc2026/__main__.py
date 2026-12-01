@@ -1,4 +1,4 @@
-from aoc2026.runner import main
+from aoc2026.cli import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

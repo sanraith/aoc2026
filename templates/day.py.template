@@ -1,0 +1,10 @@
+from aoc2026.solution import Answer, Solution
+
+
+# __PUZZLE_URL__
+class Day__DAY_PADDED__(Solution, year=__YEAR__, day=__DAY__, title=__TITLE__):
+    def part1(self, data: str) -> Answer:
+        return None
+
+    def part2(self, data: str) -> Answer:
+        return None

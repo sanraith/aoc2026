@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Advent of Code: personal puzzle inputs and session config (never commit)
+/input/
+aoc*.config.json

@@ -1,0 +1,12 @@
+from aoc2026.solutions.day__DAY_PADDED__ import Day__DAY_PADDED__
+from aoc2026.testing import check_part1, check_part2, puzzle_input
+
+# __PUZZLE_URL__
+
+# EXAMPLES (filled in by the /scaffold skill)
+
+
+def test_puzzle_input() -> None:
+    data = puzzle_input(Day__DAY_PADDED__)
+    check_part1(Day__DAY_PADDED__, data, None)
+    check_part2(Day__DAY_PADDED__, data, None)
