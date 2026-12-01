@@ -1,7 +1,7 @@
 """Base class for a day's solution (metadata as class keyword arguments).
 
     class Day01(Solution, year=2026, day=1, title="Puzzle Title"):
-        def part1(self, data: str) -> Answer: ...
+        def part1(self, input: str) -> Answer: ...
 
 Declaring the subclass registers it with the runner. A part that is not overridden (or
 returns `None`) is reported as "not implemented".
@@ -24,8 +24,12 @@ class Solution:
         cls.year, cls.day, cls.title = year, day, title
         register(Puzzle(year, day, title), cls)
 
-    def part1(self, data: str) -> Answer:
+    def part1(self, input: str) -> Answer:
         return None
 
-    def part2(self, data: str) -> Answer:
+    def part2(self, input: str) -> Answer:
         return None
+
+    @staticmethod
+    def get_lines(input: str) -> list[str]:
+        return input.strip().splitlines()

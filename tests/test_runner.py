@@ -13,20 +13,20 @@ from aoc2026.runner import State, format_duration, run_entry, run_part
 
 
 class Fake:
-    def part1(self, data: str) -> Answer:
+    def part1(self, input: str) -> Answer:
         progress(1, 2)
         status("halfway")
-        return len(data)
+        return len(input)
 
-    def part2(self, data: str) -> Answer:
+    def part2(self, input: str) -> Answer:
         return None
 
 
 class Broken:
-    def part1(self, data: str) -> Answer:
+    def part1(self, input: str) -> Answer:
         raise ValueError("boom")
 
-    def part2(self, data: str) -> Answer:
+    def part2(self, input: str) -> Answer:
         return "line1\nline2"
 
 

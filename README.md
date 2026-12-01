@@ -59,6 +59,15 @@ Existing files are never overwritten.
 - Run all implemented days: `python -m aoc2026 -a`
 - Show help: `python -m aoc2026 -h`
 
+### Testing
+
+Tests live in `tests/` and run with pytest (configured in `pyproject.toml`).
+
+- Run all tests: `python -m -v pytest`
+- Run one day: `python -m pytest -v tests/test_day01.py`
+- Run a single test: `python -m pytest -v tests/test_day01.py::test_example_1`
+- Filter by name: `python -m pytest -v -k example`
+
 ## Advent of Code Automation
 
 This repository follows the automation guidelines on the

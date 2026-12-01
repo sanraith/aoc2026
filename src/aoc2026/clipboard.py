@@ -1,24 +1,12 @@
-"""Copy text to the system clipboard using the platform's own command line tool."""
+"""Copy text to the system clipboard."""
 
-import shutil
-import subprocess
-import sys
+import pyperclip
 
 
 def copy_to_clipboard(text: str) -> bool:
-    """Return True if the text was handed to a clipboard tool successfully."""
-    if sys.platform == "win32":
-        command, payload = ["clip"], b"\xff\xfe" + text.encode("utf-16-le")  # UTF-16 with BOM
-    elif sys.platform == "darwin":
-        command, payload = ["pbcopy"], text.encode("utf-8")
-    elif shutil.which("wl-copy"):
-        command, payload = ["wl-copy"], text.encode("utf-8")
-    elif shutil.which("xclip"):
-        command, payload = ["xclip", "-selection", "clipboard"], text.encode("utf-8")
-    else:
-        return False
-
+    """Return True if the text was copied to the clipboard."""
     try:
-        return subprocess.run(command, input=payload, check=False).returncode == 0
-    except OSError:
+        pyperclip.copy(text)
+    except pyperclip.PyperclipException:
         return False
+    return True

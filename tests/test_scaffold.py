@@ -102,8 +102,8 @@ def test_solution_subclass_registers(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(registry, "_entries", {})
 
     class Day09(Solution, year=2099, day=9, title="Toy"):
-        def part1(self, data: str) -> Answer:
-            return len(data)
+        def part1(self, input: str) -> Answer:
+            return len(input)
 
     entry = registry.find(2099, 9)
     assert entry is not None and entry.puzzle.title == "Toy"

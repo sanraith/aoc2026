@@ -1,3 +1,5 @@
 pyright
 ruff
 pytest
+pyperclip
+types-pyperclip
