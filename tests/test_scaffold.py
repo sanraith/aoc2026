@@ -6,7 +6,7 @@ import pytest
 from aoc2026 import registry
 from aoc2026.aoc_client import AocError, CachedAocClient
 from aoc2026.config import Config
-from aoc2026.puzzle_page import parse_candidates
+from aoc2026.puzzle_page import parse_title
 from aoc2026.scaffold import scaffold
 from aoc2026.solution import Answer, Solution
 
@@ -73,12 +73,9 @@ def test_missing_cookie_makes_no_request(tmp_path: Path) -> None:
     assert fetch.calls == []
 
 
-def test_parse_candidates() -> None:
-    result = parse_candidates(PAGE)
-    assert result.title == "Toy & Example"
-    assert [b.text for b in result.code_blocks] == ["a\nb < c\n"]
-    assert result.code_blocks[0].preceding_paragraph == "For example:"
-    assert [e.value for e in result.emphasized] == ["42"]
+def test_parse_title() -> None:
+    assert parse_title(PAGE) == "Toy & Example"
+    assert parse_title("<p>nothing</p>") is None
 
 
 def test_scaffold_creates_files_and_never_overwrites(
@@ -91,7 +88,6 @@ def test_scaffold_creates_files_and_never_overwrites(
     assert "class Day01(Solution, year=2020, day=1" in day.read_text(encoding="utf-8")
     assert (config.base_path / "tests/test_day01.py").is_file()
     assert config.input_path(1).read_text(encoding="utf-8") == "1 2 3\n"
-    assert (config.cache_dir / "2020day01_examples.json").is_file()
 
     day.write_text("mine", encoding="utf-8")
     scaffold(config, 2020, 1, FakeFetch(fail=True))  # all cached: no requests, no overwrite

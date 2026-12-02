@@ -3,9 +3,9 @@
     python -m aoc2026.scaffold -d 5 [-y 2026]
 
 Creates `input/dayNN.txt` (gitignored), `src/aoc2026/solutions/dayNN.py`,
-`tests/test_dayNN.py` and `.cache/<year>dayNN_examples.json` (the example candidates the
-`/scaffold` skill uses to fill in the test file). Existing solution/test files are never
-overwritten.
+and `tests/test_dayNN.py`. Existing solution/test files are never overwritten. The cached
+puzzle page (`.cache/<year>dayNN_puzzle.html`) is what the `/scaffold` skill reads to fill in
+the example tests.
 """
 
 import argparse
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from aoc2026.aoc_client import AocError, CachedAocClient, Fetch
 from aoc2026.config import Config, ConfigError, load_config
-from aoc2026.puzzle_page import parse_candidates
+from aoc2026.puzzle_page import parse_title
 
 TEMPLATES_DIR = "templates"
 
@@ -51,15 +51,15 @@ def scaffold(
         input_path.write_text(data, encoding="utf-8", newline="")
         print(f"Created: {input_path}")
 
-    candidates = parse_candidates(page)
-    if not candidates.title:
+    title = parse_title(page)
+    if not title:
         raise AocError("Could not find the puzzle title in the downloaded page.")
 
     values = {
         "__YEAR__": str(year),
         "__DAY__": str(day),
         "__DAY_PADDED__": f"{day:02}",
-        "__TITLE__": json.dumps(candidates.title, ensure_ascii=False),
+        "__TITLE__": json.dumps(title, ensure_ascii=False),
         "__PUZZLE_URL__": f"https://adventofcode.com/{year}/day/{day}",
     }
     templates = config.base_path / TEMPLATES_DIR
@@ -67,12 +67,6 @@ def scaffold(
     test = _render((templates / "test_day.py.template").read_text(encoding="utf-8"), values)
     _create(config.base_path / "src" / "aoc2026" / "solutions" / f"day{day:02}.py", solution)
     _create(config.base_path / "tests" / f"test_day{day:02}.py", test)
-
-    examples_path = client.cached_path(year, day, "examples").with_suffix(".json")
-    examples_path.write_text(
-        json.dumps(candidates.to_json_object(), indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    print(f"Wrote example candidates: {examples_path}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
