@@ -8,7 +8,7 @@ obbvb
 """)
 
 
-def test_example_1() -> None:
+def test_example_1_part1()-> None:
     check_part1(Day02, EXAMPLE_1, "16")
 
 
@@ -17,7 +17,7 @@ roygbv
 """)
 
 
-def test_example_2() -> None:
+def test_example_2_part1()-> None:
     check_part1(Day02, EXAMPLE_2, "11")
 
 
@@ -26,7 +26,7 @@ vbgyor
 """)
 
 
-def test_example_3() -> None:
+def test_example_3_part1()-> None:
     check_part1(Day02, EXAMPLE_3, "30")
 
 
@@ -35,7 +35,7 @@ vvvvvv
 """)
 
 
-def test_example_4() -> None:
+def test_example_4_part1()-> None:
     check_part1(Day02, EXAMPLE_4, "35")
 
 
@@ -44,7 +44,7 @@ rybryb
 """)
 
 
-def test_example_5() -> None:
+def test_example_5_part2()-> None:
     check_part2(Day02, EXAMPLE_5, "32")
 
 
@@ -53,7 +53,7 @@ vrvbvg
 """)
 
 
-def test_example_6() -> None:
+def test_example_6_part2()-> None:
     check_part2(Day02, EXAMPLE_6, "33")
 
 
@@ -62,7 +62,7 @@ groovyyoyo
 """)
 
 
-def test_example_7() -> None:
+def test_example_7_part2()-> None:
     check_part2(Day02, EXAMPLE_7, "55")
 
 
@@ -71,7 +71,7 @@ roygbvroygbvroygbv
 """)
 
 
-def test_example_8() -> None:
+def test_example_8_part2()-> None:
     check_part2(Day02, EXAMPLE_8, "103")
 
 

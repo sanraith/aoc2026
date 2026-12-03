@@ -65,10 +65,22 @@ def test_example_1() -> None:
   block text byte-exact, including the trailing newline.
 - Fill `check_part2` only when the page explicitly states a part 2 answer; otherwise keep `None`.
 - Add `example` to the existing `from aoc2026.testing import ...` line (keep names alphabetical).
-- Name tests `test_example_1`, `test_example_2`, ... Keep the `test_puzzle_input` test as is.
+- Name tests `test_example_1`, `test_example_2`, ... (step 3b may add a `_part1`/`_part2` suffix
+  after pruning). Keep the `test_puzzle_input` test as is.
+
+## 3b. Prune `None` example expectations (only after the part 2 refresh)
+
+Only when `--refresh-page` was requested, once the part 2 answers are filled in: in the example
+tests (never `test_puzzle_input`), delete every `check_part1(...)`/`check_part2(...)` line whose
+expected value is `None`. If that leaves an example test with no checks, delete the whole test and
+its `EXAMPLE_N = example(...)` block. Keep the remaining numbering as is. If an example test is
+left with checks for only one part, rename it to include that part: `test_example_N_part1` or
+`test_example_N_part2` (the `EXAMPLE_N` constant keeps its name). A test that still checks both
+parts keeps the plain `test_example_N` name. Without `--refresh-page`,
+keep the `None` placeholders (part 2 answers may still appear later).
 
 ## 4. Report
 
 One line: created files and the number of example tests, plus which tests (by name) still have a
-`None` expectation. Never quote or describe puzzle content, example values, or reasoning about
+`None` expectation (after a `--refresh-page` prune: which checks were removed, by test name). Never quote or describe puzzle content, example values, or reasoning about
 the puzzle in the report. Do not run the tests, build, or suggest next steps.
