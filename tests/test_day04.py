@@ -1,0 +1,45 @@
+from aoc2026.solutions.day04 import Day04
+from aoc2026.testing import check_part1, check_part2, example, puzzle_input
+
+# https://adventofcode.com/2026/day/4
+
+EXAMPLE_1 = example(r"""
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+""")
+
+
+def test_example_1_part1() -> None:
+    check_part1(Day04, EXAMPLE_1, "16")
+
+
+EXAMPLE_2 = example(r"""
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+""")
+
+
+def test_example_2_part2() -> None:
+    check_part2(Day04, EXAMPLE_2, "16")
+
+
+def test_puzzle_input() -> None:
+    data = puzzle_input(Day04)
+    check_part1(Day04, data, 7823)
+    check_part2(Day04, data, 1803)
