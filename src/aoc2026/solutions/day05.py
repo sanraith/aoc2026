@@ -30,7 +30,7 @@ class Day05(Solution, year=2026, day=5, title="Rhythmic Factory"):
         presses: int,
         numbers: set[int],
         visited: set[tuple[int, int]],
-        buttons: tuple["Button", ...],
+        buttons: tuple[Button, ...],
     ) -> set[int]:
         visited.add((display, presses))
         if presses == 0:
@@ -66,7 +66,7 @@ class Button(ABC):
 
     @staticmethod
     @abstractmethod
-    def parse(inst_str: str) -> "Button | None": ...
+    def parse(inst_str: str) -> Button | None: ...
 
 
 @dataclass(frozen=True)

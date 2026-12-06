@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "aoc2026"
 version = "0.1.0"
 description = "Advent of Code 2026 solutions"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -17,6 +17,7 @@ include = ["src", "tests"]
 typeCheckingMode = "strict"
 venvPath = "."
 venv = ".venv"
+reportUnusedVariable = "warning"
 
 [tool.ruff]
 line-length = 100
