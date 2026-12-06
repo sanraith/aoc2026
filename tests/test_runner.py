@@ -123,3 +123,21 @@ def test_config_rejects_bad_types(tmp_path: Path) -> None:
     (tmp_path / "aoc2026.config.json").write_text('{"eventYear": "2026"}', encoding="utf-8")
     with pytest.raises(ConfigError):
         load_config(tmp_path)
+
+
+def test_solution_context_reports_to_runner() -> None:
+    from aoc2026.solution import Solution
+
+    class Reporting(Solution, year=2026, day=99, title="Reporting"):
+        def part1(self, input: str) -> Answer:
+            self.context().progress(1, 2)
+            self.context().status("halfway")
+            return 1
+
+    live: list[float] = []
+    from aoc2026.context import Context, use_context
+
+    with use_context(Context(on_progress=live.append, on_status=lambda _: None)):
+        assert Reporting().part1("") == 1
+    assert live == [0.5]
+    Reporting().part1("")  # no runner: silently does nothing

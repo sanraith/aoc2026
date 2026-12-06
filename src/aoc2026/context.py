@@ -39,3 +39,18 @@ def status(message: str) -> None:
     """Show a short status message next to the running part."""
     if (context := _current.get()) is not None:
         context.on_status(message)
+
+
+class Reporter:
+    """What `Solution.context()` returns: `progress(...)` and `status(...)` as methods."""
+
+    @staticmethod
+    def progress(current: float, total: float = 1.0) -> None:
+        progress(current, total)
+
+    @staticmethod
+    def status(message: str) -> None:
+        status(message)
+
+
+REPORTER = Reporter()

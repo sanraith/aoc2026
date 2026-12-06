@@ -4,11 +4,13 @@
         def part1(self, input: str) -> Answer: ...
 
 Declaring the subclass registers it with the runner. A part that is not overridden (or
-returns `None`) is reported as "not implemented".
+returns `None`) is reported as "not implemented". Long-running parts can report to the
+runner's live line with `self.context().progress(done, total)` and `.status(text)`.
 """
 
 from typing import ClassVar
 
+from aoc2026.context import REPORTER, Reporter
 from aoc2026.registry import Answer, Puzzle, register
 
 __all__ = ["Answer", "Solution"]
@@ -29,6 +31,10 @@ class Solution:
 
     def part2(self, input: str) -> Answer:
         return None
+
+    def context(self) -> Reporter:
+        """Live reporting while a part runs: `self.context().progress(i, n)`, `.status("...")`."""
+        return REPORTER
 
     @staticmethod
     def get_lines(input: str) -> list[str]:
