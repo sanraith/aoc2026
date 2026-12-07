@@ -17,10 +17,9 @@ D is between E and B
 
 def test_example_1() -> None:
     check_part1(Day07, EXAMPLE_1, "10185,13797")
-    check_part2(Day07, EXAMPLE_1, None)
 
 
 def test_puzzle_input() -> None:
     data = puzzle_input(Day07)
-    check_part1(Day07, data, "10185,13797")
-    check_part2(Day07, data, None)
+    check_part1(Day07, data, "13156,13841")
+    check_part2(Day07, data, "18726,13976")

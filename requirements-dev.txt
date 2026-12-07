@@ -3,3 +3,4 @@ ruff
 pytest
 pyperclip
 types-pyperclip
+z3-solver

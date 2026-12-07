@@ -18,7 +18,6 @@ typeCheckingMode = "strict"
 venvPath = "."
 venv = ".venv"
 reportUnusedVariable = "warning"
-
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]

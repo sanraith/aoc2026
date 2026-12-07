@@ -1,7 +1,9 @@
 import re
 from abc import ABC, abstractmethod
-from collections import Counter
+from collections import defaultdict
 from dataclasses import dataclass
+
+from z3 import Real, Reals, Solver, sat
 
 from aoc2026.solution import Answer, Solution
 
@@ -9,25 +11,46 @@ from aoc2026.solution import Answer, Solution
 # https://adventofcode.com/2026/day/7
 class Day07(Solution, year=2026, day=7, title="Lava Flows"):
     def part1(self, input: str) -> Answer:
-        locs = self.parse(input)
-        return str(locs["SHOVEL"].find(locs, {}))
+        return str(self.find("SHOVEL", input))
 
     def part2(self, input: str) -> Answer:
-        locs = self.parse(input)
-        return str(locs["X"].find(locs, {}))
+        return str(self.find("X", input))  # 18717,13967 not the right answer
+
+    def find(self, target: str, input: str) -> Point | None:
+        rules = self.parse(input)
+        s = Solver()
+        for rule in rules:
+            match rule:
+                case ConstLoc(x, p):
+                    x, y = Reals(f"{x}x {x}y")
+                    s.add(x == p.x)
+                    s.add(y == p.y)
+                case RelLoc(x, d, b):
+                    ax, ay, bx, by = Reals(f"{x}x {x}y {b}x {b}y")
+                    s.add(ax == bx + d.x)
+                    s.add(ay == by + d.y)
+                case BetweenLoc(x, a, b):
+                    nx, ny, ax, ay, bx, by = Reals(f"{x}x {x}y {a}x {a}y {b}x {b}y")
+                    s.add(2 * nx == ax + bx)
+                    s.add(2 * ny == ay + by)
+                case _:
+                    pass
+
+        if s.check() == sat:
+            m = s.model()
+            return Point(
+                int(m[Real(f"{target}x")].as_fraction()), int(m[Real(f"{target}y")].as_fraction())
+            )
+        return None
 
     def parse(self, input: str):
-        loc_types: list[type[Location]] = [ConstLoc, RelLoc, BetweenLoc]
-        locs = [
+        loc_types: list[type[Rule]] = [ConstLoc, RelLoc, BetweenLoc]
+        loc_list = [
             next(loc for loc in (loc.parse(line) for loc in loc_types) if loc is not None)
             for line in self.get_lines(input)
         ]
 
-        counts = Counter(a.name for a in locs)
-        dupes = {a: counts[a.name] for a in locs if counts[a.name] > 1}
-        print(dupes)
-
-        return {loc.name: loc for loc in locs}
+        return loc_list
 
 
 @dataclass(frozen=True)
@@ -59,48 +82,36 @@ class Point:
 
 
 @dataclass(frozen=True)
-class Location(ABC):
+class Rule(ABC):
     name: str
-
-    @abstractmethod
-    def find(self, locs: dict[str, Location], map: dict[str, Point]) -> Point: ...
 
     @staticmethod
     @abstractmethod
-    def parse(inst_str: str) -> Location | None: ...
+    def parse(inst_str: str) -> Rule | None: ...
+
+
+LocationDict = defaultdict[str, list[Rule]]
 
 
 @dataclass(frozen=True)
-class ConstLoc(Location):
+class ConstLoc(Rule):
     name: str
     pos: Point
 
-    def find(self, locs: dict[str, Location], map: dict[str, Point]) -> Point:
-        if self.name not in map:
-            map[self.name] = self.pos
-        return self.pos
-
     @staticmethod
-    def parse(inst_str: str) -> Location | None:
+    def parse(inst_str: str) -> Rule | None:
         m = re.fullmatch(r"(\S+) is at (\d+),(\d+)", inst_str)
         return ConstLoc(m.group(1), Point(int(m.group(2)), int(m.group(3)))) if m else None
 
 
 @dataclass(frozen=True)
-class RelLoc(Location):
+class RelLoc(Rule):
     name: str
-    rel_pos: Point
-    other_name: str
-
-    def find(self, locs: dict[str, Location], map: dict[str, Point]) -> Point:
-        if self.name not in map:
-            other = locs[self.other_name].find(locs, map)
-            pos = other + self.rel_pos
-            map[self.name] = pos
-        return map[self.name]
+    delta: Point
+    other: str
 
     @staticmethod
-    def parse(inst_str: str) -> Location | None:
+    def parse(inst_str: str) -> Rule | None:
         m = re.fullmatch(r"(\S+) is ([+-]\d+),([+-]\d+) from (\S+)", inst_str)
         return (
             RelLoc(m.group(1), Point(int(m.group(2)), int(m.group(3))), m.group(4)) if m else None
@@ -108,19 +119,12 @@ class RelLoc(Location):
 
 
 @dataclass(frozen=True)
-class BetweenLoc(Location):
+class BetweenLoc(Rule):
     name: str
-    a_name: str
-    b_name: str
-
-    def find(self, locs: dict[str, Location], map: dict[str, Point]) -> Point:
-        if self.name not in map:
-            a = locs[self.a_name].find(locs, map)
-            b = locs[self.b_name].find(locs, map)
-            map[self.name] = (a + b) / 2
-        return map[self.name]
+    a: str
+    b: str
 
     @staticmethod
-    def parse(inst_str: str) -> Location | None:
+    def parse(inst_str: str) -> Rule | None:
         m = re.fullmatch(r"(\S+) is between (\S+) and (\S+)", inst_str)
         return BetweenLoc(m.group(1), m.group(2), m.group(3)) if m else None
