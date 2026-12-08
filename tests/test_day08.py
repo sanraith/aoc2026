@@ -18,4 +18,4 @@ def test_example_1() -> None:
 def test_puzzle_input() -> None:
     data = puzzle_input(Day08)
     check_part1(Day08, data, "qvbdtwnjwqjdtwqv")
-    check_part2(Day08, data, None)
+    check_part2(Day08, data, "vbwtwnjvbdtqwnjv")
