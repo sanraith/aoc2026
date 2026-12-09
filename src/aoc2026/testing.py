@@ -33,4 +33,4 @@ def _check(day: type[Solution], part: int, data: str, expected: Answer) -> None:
     solution = day()
     actual = solution.part1(data) if part == 1 else solution.part2(data)
     if expected is not None and actual is not None:
-        assert str(actual) == str(expected), f"part {part}"
+        assert str(actual) == str(expected), f"part {part}: expected {expected!r}, got {actual!r}"
