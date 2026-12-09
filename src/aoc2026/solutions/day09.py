@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 
 from aoc2026.solution import Answer, Solution
@@ -13,14 +13,114 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
         return self.calc_print_time(self.deduce_grid(self.parse(input)))
 
     def part2(self, input: str) -> Answer:
+        #         input = """F-7#F7
+        # L.....
+        # F..JF.
+        # L..7..
+        # F.....
+        # L-J#LJ"""
+
+        """
+        Plan A
+        find strings
+        find empty islands
+        fill each island by connecting strings
+        - there can be only one resulting
+        - can we validate locally?
+        there must be only one solution possible, or only one with equivalent "value"
+
+        OR
+        there is a limited number of VALID combinations for each island. Find all(with backtrack), backtrack all solutions
+        """
+        self.asd(self.deduce_grid(self.parse(input)))
         return None
+
+    def asd(self, grid: Grid):
+        empty = {p for p, t in grid.items() if t == DMG}
+        island_start_queue = deque(empty)
+        visited: set[Point] = set()
+        print("Discovering islands...")
+        island_count = 0
+        while island_start_queue:
+            island_start = island_start_queue.pop()
+            if island_start in visited:
+                continue
+            island_count += 1
+
+            island_visited_set: set[Point] = set()
+            island_queue = deque([island_start])
+            while island_queue:
+                tile_pos = island_queue.pop()
+                if tile_pos in island_visited_set or grid[tile_pos] != DMG:
+                    continue
+                visited.add(tile_pos)
+                island_visited_set.add(tile_pos)
+                for next_pos in (tile_pos + d for d in DIRECTIONS):
+                    island_queue.append(next_pos)
+
+            print(f"Discovered island #{island_count}, size: {len(island_visited_set)}:")
+            island = list(island_visited_set)
+            valid_versions = self.valid_island_versions(island, "", grid)
+            for v in valid_versions:
+                print(v)
+                # for i, t in enumerate(v):
+                #     grid[island[i]] = t
+                # self.visualize(grid)
+            print()
+
+            # example = valid_versions[0]
+            # for i, t in enumerate(example):
+            #     grid[island[i]] = t
+            # self.visualize(grid)
+
+        pass
+
+    def valid_island_versions(
+        self, island_points: list[Point], island_current: str, grid: Grid
+    ) -> list[str]:
+        if len(island_current) == len(island_points):
+            return [island_current]
+
+        r_grid = {island_points[i]: x for i, x in enumerate(island_current)}
+
+        result: list[str] = []
+        curr_id = len(island_current)
+        pos = island_points[curr_id]
+        forced_connections = frozenset(
+            {
+                d
+                for d in DIRECTIONS
+                if -d in TILES_TO_CONNECTIONS[tile := r_grid.get(pos + d, grid[pos + d])]
+                and tile != DMG
+            }
+        )
+        if len(forced_connections) > 2:
+            return []
+        else:
+            total_connections = frozenset(
+                {
+                    d
+                    for d in DIRECTIONS
+                    if -d in TILES_TO_CONNECTIONS[tile := r_grid.get(pos + d, grid[pos + d])]
+                }
+            )
+            for tile in [
+                t
+                for c, t in CONNECTIONS_TO_TILE.items()
+                if c.issubset(total_connections)
+                and forced_connections.issubset(c)
+                and t != OBS
+                and t != DMG
+            ]:
+                result += self.valid_island_versions(island_points, island_current + tile, grid)
+
+        return result
 
     def calc_print_time(self, grid: Grid) -> int:
         return sum(TILE_PRINT_TIMES[t] * (1 + p.x * 1000 + p.y) for p, t in grid.items())
 
     def deduce_grid(self, grid: Grid) -> Grid:
         empty = {p for p, t in grid.items() if t == DMG}
-        filled: set[Point] = set()
         prev_count = len(empty) + 1
         self.visualize(grid)
 
@@ -29,7 +129,6 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
             for pos in list(empty):
                 if self.deduce_tile(pos, grid):
                     empty.remove(pos)
-                    filled.add(pos)
 
         self.visualize(grid)
         return grid
@@ -39,11 +138,11 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
             connections = frozenset(
                 {d for d in DIRECTIONS if -d in TILES_TO_CONNECTIONS[grid[pos + d]]}
             )
-            if len(connections) == 2:
+            if len(connections) == 2:  # corners
                 connector = CONNECTIONS_TO_TILE[connections]
                 grid[pos] = connector
                 return connector
-            elif len(connections) > 2:
+            elif len(connections) > 2:  # edges
                 connections = frozenset(
                     {
                         d
@@ -113,7 +212,8 @@ DOWN = Point(0, 1)
 RIGHT = Point(1, 0)
 UP = Point(0, -1)
 LEFT = Point(-1, 0)
-DIRECTIONS: list[Point] = [UP, RIGHT, DOWN, LEFT]
+DIRECTIONS: list[Direction] = [UP, RIGHT, DOWN, LEFT]
+DIRECTIONSET: frozenset[Direction] = frozenset(DIRECTIONS)
 OBS = "#"
 HOR = "-"
 VER = "|"
