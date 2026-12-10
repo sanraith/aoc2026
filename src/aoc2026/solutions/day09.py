@@ -1,6 +1,8 @@
 from collections import defaultdict, deque
 from dataclasses import dataclass
 
+from pytest import Dir
+
 from aoc2026.solution import Answer, Solution
 
 type Grid = defaultdict[Point, str]
@@ -12,13 +14,14 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
     def part1(self, input: str) -> Answer:
         return self.calc_print_time(self.deduce_grid(self.parse(input)))
 
-    def part2(self, input: str) -> Answer:
-        #         input = """F-7#F7
-        # L.....
-        # F..JF.
-        # L..7..
-        # F.....
-        # L-J#LJ"""
+    def part2(self, input_in: str) -> Answer:
+        input = """F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ"""
+        # input = input_in
 
         """
         Plan A
@@ -32,8 +35,40 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
         OR
         there is a limited number of VALID combinations for each island. Find all(with backtrack), backtrack all solutions
         """
-        self.asd(self.deduce_grid(self.parse(input)))
+        grid = self.deduce_grid(self.parse(input))
+        self.visualize(grid)
+        # self.asd(self.deduce_grid(self.parse(input)))
+        self.find_strings(grid)
         return None
+
+    def find_strings(self, grid: Grid):
+        processed: set[Point] = set()
+        strings: list[tuple[list[Point], list[Point]]] = []
+        for pos in [p for p, t in grid.items() if t != OBS and t != DMG]:
+            if pos in processed:
+                continue
+            conns = TILES_TO_CONNECTIONS[grid[pos]]
+            if dir := next((d for d in conns if grid[pos + d] == DMG), None):
+                ends, string = self.walk_string(pos, dir, grid)
+                processed.update(string)
+                strings.append((ends, string))
+                print(ends, string)
+            pass
+        pass
+
+    #  End direction is represented as point away from string end points <- ----- ->
+    def walk_string(self, start: Point, dir_out: Direction, grid: Grid):
+        string: list[Point] = []
+        ends: list[Point] = [start + dir_out]
+        dir_in = -dir_out
+        next_pos: Point | None = start
+        while True:
+            if grid[next_pos] == DMG:
+                ends.append(next_pos)
+                return ends, string
+            string.append(next_pos)
+            dir_in = next(c for c in TILES_TO_CONNECTIONS[grid[next_pos]] if c != -dir_in)
+            next_pos = next_pos + dir_in
 
     def asd(self, grid: Grid):
         empty = {p for p, t in grid.items() if t == DMG}
@@ -122,7 +157,7 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
     def deduce_grid(self, grid: Grid) -> Grid:
         empty = {p for p, t in grid.items() if t == DMG}
         prev_count = len(empty) + 1
-        self.visualize(grid)
+        # self.visualize(grid)
 
         while len(empty) < prev_count:
             prev_count = len(empty)
@@ -130,7 +165,7 @@ class Day09(Solution, year=2026, day=9, title="Peaceful Parlor"):
                 if self.deduce_tile(pos, grid):
                     empty.remove(pos)
 
-        self.visualize(grid)
+        # self.visualize(grid)
         return grid
 
     def deduce_tile(self, pos: Point, grid: Grid) -> str | None:
