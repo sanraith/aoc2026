@@ -32,11 +32,12 @@ EXAMPLE_1 = example(r"""
 """)
 
 
-def test_example_1_part1() -> None:
+def test_example_1() -> None:
     check_part1(Day10, EXAMPLE_1, 48384)
+    check_part2(Day10, EXAMPLE_1, 21 * 16 * 34)
 
 
 def test_puzzle_input() -> None:
     data = puzzle_input(Day10)
     check_part1(Day10, data, 45408190464)
-    check_part2(Day10, data, None)
+    check_part2(Day10, data, 1076446800)
