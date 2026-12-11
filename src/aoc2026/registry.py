@@ -14,7 +14,7 @@ from typing import Protocol
 import aoc2026.solutions as solutions_package
 
 type Answer = int | str | None
-"""What a part returns. `None` means "not implemented yet"."""
+"""Whole number or string result for a puzzle part. `None` means "not implemented yet"."""
 
 
 class Solver(Protocol):
