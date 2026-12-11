@@ -1,8 +1,6 @@
 from collections import defaultdict, deque
 from dataclasses import dataclass
 
-from pytest import Dir
-
 from aoc2026.solution import Answer, Solution
 
 type Grid = defaultdict[Point, str]
@@ -21,7 +19,7 @@ F..JF.
 L..7..
 F.....
 L-J#LJ"""
-        # input = input_in
+        input = input_in
 
         """
         Plan A
@@ -37,8 +35,8 @@ L-J#LJ"""
         """
         grid = self.deduce_grid(self.parse(input))
         self.visualize(grid)
-        # self.asd(self.deduce_grid(self.parse(input)))
         self.find_strings(grid)
+        self.asd(self.deduce_grid(self.parse(input)))
         return None
 
     def find_strings(self, grid: Grid):
@@ -94,8 +92,12 @@ L-J#LJ"""
                     island_queue.append(next_pos)
 
             print(f"Discovered island #{island_count}, size: {len(island_visited_set)}:")
-            island = list(island_visited_set)
-            valid_versions = self.valid_island_versions(island, "", grid)
+            island = sorted(
+                list(island_visited_set),
+                key=lambda p: sum(1 for d in DIRECTIONS if grid[p + d] != DMG),
+                reverse=True,
+            )
+            valid_versions = self.valid_island_versions(island, [], grid)
             for v in valid_versions:
                 print(v)
                 # for i, t in enumerate(v):
@@ -111,12 +113,10 @@ L-J#LJ"""
         pass
 
     def valid_island_versions(
-        self, island_points: list[Point], island_current: str, grid: Grid
+        self, island_points: list[Point], island_current: list[str], grid: Grid
     ) -> list[str]:
         if len(island_current) == len(island_points):
-            return [island_current]
-
-        r_grid = {island_points[i]: x for i, x in enumerate(island_current)}
+            return ["".join(island_current)]
 
         result: list[str] = []
         curr_id = len(island_current)
@@ -125,19 +125,14 @@ L-J#LJ"""
             {
                 d
                 for d in DIRECTIONS
-                if -d in TILES_TO_CONNECTIONS[tile := r_grid.get(pos + d, grid[pos + d])]
-                and tile != DMG
+                if -d in TILES_TO_CONNECTIONS[tile := grid[pos + d]] and tile != DMG
             }
         )
         if len(forced_connections) > 2:
             return []
         else:
             total_connections = frozenset(
-                {
-                    d
-                    for d in DIRECTIONS
-                    if -d in TILES_TO_CONNECTIONS[tile := r_grid.get(pos + d, grid[pos + d])]
-                }
+                {d for d in DIRECTIONS if -d in TILES_TO_CONNECTIONS[tile := grid[pos + d]]}
             )
             for tile in [
                 t
@@ -147,7 +142,12 @@ L-J#LJ"""
                 and t != OBS
                 and t != DMG
             ]:
-                result += self.valid_island_versions(island_points, island_current + tile, grid)
+                island_current.append(tile)
+                backup = grid[pos]
+                grid[pos] = tile
+                result += self.valid_island_versions(island_points, island_current, grid)
+                island_current.pop()
+                grid[pos] = backup
 
         return result
 
