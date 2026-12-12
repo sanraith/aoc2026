@@ -6,6 +6,7 @@ import traceback
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from enum import Enum, auto
+from queue import Empty, Queue
 from typing import Literal, TextIO
 
 from aoc2026.clipboard import copy_to_clipboard
@@ -63,6 +64,13 @@ class _LineRewriter:
             self._out.flush()
             self._previous_length = len(text)
 
+    def print_above(self, text: str) -> None:
+        """Write a full line, then let the next `update` redraw the live line below it."""
+        pad = " " * self._previous_length if self._live else ""
+        self._out.write(f"\r{pad}\r{text}\n" if self._live else f"{text}\n")
+        self._out.flush()
+        self._previous_length = 0
+
     def finish(self, text: str) -> None:
         if self._live:
             self._out.write(f"\r{text.ljust(self._previous_length)}\n")
@@ -78,6 +86,10 @@ class _Live:
     def __init__(self) -> None:
         self.progress: float | None = None
         self.status = ""
+        self.printed: Queue[str] = Queue()
+
+    def print_line(self, text: str) -> None:
+        self.printed.put(text)
 
     def set_progress(self, value: float) -> None:
         self.progress = value
@@ -87,7 +99,9 @@ class _Live:
 
 
 def _execute(solver: Solver, part: Literal[1, 2], data: str, live: _Live) -> PartResult:
-    context = Context(on_progress=live.set_progress, on_status=live.set_status)
+    context = Context(
+        on_progress=live.set_progress, on_status=live.set_status, on_print=live.print_line
+    )
     start = time.perf_counter_ns()
     state, value = State.SUCCESS, ""
     try:
@@ -102,6 +116,14 @@ def _execute(solver: Solver, part: Literal[1, 2], data: str, live: _Live) -> Par
     return PartResult(state, value, time.perf_counter_ns() - start)
 
 
+def _flush_printed(live: _Live, line: _LineRewriter) -> None:
+    while True:
+        try:
+            line.print_above(live.printed.get_nowait())
+        except Empty:
+            return
+
+
 def run_part(
     solver: Solver, part: Literal[1, 2], data: str, stream: TextIO | None = None
 ) -> PartResult:
@@ -113,11 +135,13 @@ def run_part(
     with ThreadPoolExecutor(max_workers=1) as pool:
         future: Future[PartResult] = pool.submit(_execute, solver, part, data, live)
         while not wait([future], timeout=PROGRESS_UPDATE_SECONDS).done:
+            _flush_printed(live, line)
             elapsed = f"({format_duration(time.perf_counter_ns() - start)})"
             percent = "" if live.progress is None else f" {live.progress * 100:5.2f}%"
             message = f" {live.status}" if live.status else ""
             line.update(f"Part {part}... {elapsed:>8}{percent}{message}")
         result = future.result()
+    _flush_printed(live, line)
 
     header = f"Part {part} {f'({format_duration(result.elapsed_ns)})':>8}"
     match result.state:

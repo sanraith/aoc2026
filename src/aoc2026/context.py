@@ -1,7 +1,7 @@
 """Progress / status reporting that a solution can call without any setup.
 
 Inside a solution, `progress(done, total)` and `status("text")` update the runner's live
-line. Outside the runner (e.g. in tests) they do nothing.
+line; `print_line(...)` prints a line above it. Outside the runner (e.g. in tests) they do nothing.
 """
 
 from collections.abc import Callable, Generator
@@ -14,6 +14,7 @@ from dataclasses import dataclass
 class Context:
     on_progress: Callable[[float], None]
     on_status: Callable[[str], None]
+    on_print: Callable[[str], None] = lambda _: None
 
 
 _current: ContextVar[Context | None] = ContextVar("aoc_context", default=None)
@@ -41,8 +42,18 @@ def status(message: str) -> None:
         context.on_status(message)
 
 
+def print_line(*values: object, sep: str = " ") -> None:
+    """Print a line above the live progress line without disturbing it."""
+    if (context := _current.get()) is not None:
+        context.on_print(sep.join(str(value) for value in values))
+
+
 class Reporter:
-    """What `Solution.context()` returns: `progress(...)` and `status(...)` as methods."""
+    """What `Solution.context()` returns: `progress(...)`, `status(...)`, `print(...)`."""
+
+    @staticmethod
+    def print(*values: object, sep: str = " ") -> None:
+        print_line(*values, sep=sep)
 
     @staticmethod
     def progress(current: float, total: float = 1.0) -> None:
