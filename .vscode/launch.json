@@ -1,0 +1,53 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AoC: run last day",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "aoc2026",
+      "args": ["--last"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "AoC: run day…",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "aoc2026",
+      "args": ["--day", "${input:day}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "AoC: run all",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "aoc2026",
+      "args": ["--all"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Pytest: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "day",
+      "type": "promptString",
+      "description": "Day number",
+      "default": "1"
+    }
+  ]
+}

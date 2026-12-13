@@ -15,7 +15,7 @@ L..7..
 
 def test_example_1() -> None:
     check_part1(Day09, EXAMPLE_1, "290521")
-    check_part2(Day09, EXAMPLE_1, None)
+    check_part2(Day09, EXAMPLE_1, 662985)
 
 
 EXAMPLE_2 = example(r"""
@@ -27,7 +27,6 @@ L-J
 
 def test_example_2() -> None:
     check_part1(Day09, EXAMPLE_2, "50104")
-    check_part2(Day09, EXAMPLE_2, None)
 
 
 EXAMPLE_3 = example(r"""
@@ -46,10 +45,10 @@ L...#...-.
 
 def test_example_3() -> None:
     check_part1(Day09, EXAMPLE_3, "1853455")
-    check_part2(Day09, EXAMPLE_3, None)
+    check_part2(Day09, EXAMPLE_3, 2663193)
 
 
 def test_puzzle_input() -> None:
     data = puzzle_input(Day09)
     check_part1(Day09, data, 8048844179)
-    check_part2(Day09, data, None)
+    check_part2(Day09, data, 8753653269)

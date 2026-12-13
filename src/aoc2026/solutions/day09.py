@@ -1,5 +1,6 @@
 from collections import defaultdict, deque
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from aoc2026.solution import Answer, Solution
 
@@ -34,41 +35,119 @@ L-J#LJ"""
         there is a limited number of VALID combinations for each island. Find all(with backtrack), backtrack all solutions
         """
         grid = self.deduce_grid(self.parse(input))
+        strings = self.find_strings(grid)
+        islands: list[tuple[list[Point], list[str]]] = self.discover_empty_islands(
+            self.deduce_grid(self.parse(input))
+        )
+
+        islands = sorted(islands, key=lambda b: len(b[1]))
+
+        strings_by_ends: dict[StringEnd, PointString] = dict()
+        for s in strings:
+            for se in s.ends:
+                strings_by_ends[se] = s
+
         self.visualize(grid)
-        self.find_strings(grid)
-        self.asd(self.deduce_grid(self.parse(input)))
+        if self.deduce_full_grid(strings_by_ends, islands, grid):
+            self.visualize(grid)
+            return self.calc_print_time(grid)
         return None
+
+    def deduce_full_grid(
+        self,
+        strings: dict[StringEnd, PointString],
+        islands: list[Island],
+        grid: Grid,
+        current: int = 0,
+    ):
+        if current == len(islands):
+            return True
+
+        points, options = islands[current]
+        all_strings = set(strings.values())
+        for o_i, option in enumerate(options):
+            if current == 0:
+                self.context().progress(o_i, len(options))
+            for i, p in enumerate(points):
+                grid[p] = option[i]
+
+            loop, loop_strings = self.find_loop(strings, points, grid)
+            if current == len(islands) - 1:
+                if loop and loop_strings == all_strings and all(p in loop for p in points):
+                    return True
+                continue
+
+            if not loop and self.deduce_full_grid(strings, islands, grid, current + 1):
+                return True
+
+        for p in points:
+            grid[p] = DMG
+        return False
+
+    def find_loop(self, strings: dict[StringEnd, PointString], starts_in: list[Point], grid: Grid):
+        visited: set[Point] = set()
+        # self.visualize(grid)
+        for start in starts_in:
+            if start in visited:
+                continue
+            queue = deque([(start, dir) for dir in TILES_TO_CONNECTIONS[grid[start]]])
+            loop: set[Point] = set()
+            loop_strings: set[PointString] = set()
+            while queue:
+                p, d = queue.popleft()
+                if p in loop and p != start:
+                    return loop, loop_strings
+                # print(f"{p} {d}; ")
+                visited.add(p)
+                loop.add(p)
+                # self.visualize_with(grid, {p: "O" for p in loop})
+                next_pos = p + d
+                if grid[next_pos] == DMG:
+                    continue  # undetermined
+
+                se = StringEnd(p + d, -d)
+                if ps := strings.get(se):
+                    other_end = next(x for x in ps.ends if x != se)
+                    loop_strings.add(ps)
+                    queue.append((other_end.pos, other_end.out_dir))
+                    continue
+                next_dir = next(c for c in TILES_TO_CONNECTIONS[grid[next_pos]] if c != -d)
+                queue.append((next_pos, next_dir))
+            # print()
+
+        return None, None
 
     def find_strings(self, grid: Grid):
         processed: set[Point] = set()
-        strings: list[tuple[list[Point], list[Point]]] = []
+        strings: list[PointString] = []
         for pos in [p for p, t in grid.items() if t != OBS and t != DMG]:
             if pos in processed:
                 continue
             conns = TILES_TO_CONNECTIONS[grid[pos]]
             if dir := next((d for d in conns if grid[pos + d] == DMG), None):
-                ends, string = self.walk_string(pos, dir, grid)
-                processed.update(string)
-                strings.append((ends, string))
-                print(ends, string)
-            pass
-        pass
+                point_string = self.walk_string(pos, dir, grid)
+                processed.update(point_string.points)
+                strings.append(point_string)
+                print(point_string)
+        return strings
 
     #  End direction is represented as point away from string end points <- ----- ->
     def walk_string(self, start: Point, dir_out: Direction, grid: Grid):
-        string: list[Point] = []
-        ends: list[Point] = [start + dir_out]
+        points: list[Point] = []
+        end_points: list[Point] = [start + dir_out]
         dir_in = -dir_out
         next_pos: Point | None = start
         while True:
             if grid[next_pos] == DMG:
-                ends.append(next_pos)
-                return ends, string
-            string.append(next_pos)
+                end_points.append(next_pos)
+                ps = PointString(tuple(points), tuple(end_points))
+                return ps
+            points.append(next_pos)
             dir_in = next(c for c in TILES_TO_CONNECTIONS[grid[next_pos]] if c != -dir_in)
             next_pos = next_pos + dir_in
 
-    def asd(self, grid: Grid):
+    def discover_empty_islands(self, grid: Grid):
+        result: list[tuple[list[Point], list[str]]] = []
         empty = {p for p, t in grid.items() if t == DMG}
         island_start_queue = deque(empty)
         visited: set[Point] = set()
@@ -98,6 +177,7 @@ L-J#LJ"""
                 reverse=True,
             )
             valid_versions = self.valid_island_versions(island, [], grid)
+            result.append((island, valid_versions))
             for v in valid_versions:
                 print(v)
                 # for i, t in enumerate(v):
@@ -110,7 +190,7 @@ L-J#LJ"""
             #     grid[island[i]] = t
             # self.visualize(grid)
 
-        pass
+        return result
 
     def valid_island_versions(
         self, island_points: list[Point], island_current: list[str], grid: Grid
@@ -192,6 +272,12 @@ L-J#LJ"""
                     return connector
         return None
 
+    def visualize_with(self, grid: Grid, extras: dict[Point, str]):
+        copy = grid.copy()
+        for k, v in extras.items():
+            copy[k] = v
+        self.visualize(copy)
+
     def visualize(self, grid: Grid):
         PRETTIER_MAP = {"F": "┌", "7": "┐", "L": "└", "J": "┘", ".": "·"}
         width = max([p.x for p in grid]) + 1
@@ -241,6 +327,38 @@ class Point:
 
     def manhattan(self, other: Point) -> int:
         return abs(other.x - self.x) + abs(other.y - self.y)
+
+
+class StringEnd(NamedTuple):
+    pos: Point
+    out_dir: Direction
+
+
+@dataclass(frozen=True)
+class PointString:
+    points: tuple[Point, ...]
+    end_points: tuple[Point, ...]
+    # ends: set[StringEnd] = field(init=False)
+
+    @property
+    def ends(self) -> list[StringEnd]:
+        return [
+            StringEnd(self.points[0], self.end_points[0] - self.points[0]),
+            StringEnd(self.points[-1], self.end_points[-1] - self.points[-1]),
+        ]
+
+    # def __post_init__(self):
+    #     object.__setattr__(
+    #         self,
+    #         "ends",
+    #         [
+    #             StringEnd(self.points[0], self.end_points[0] - self.points[0]),
+    #             StringEnd(self.points[-1], self.end_points[-1] - self.points[-1]),
+    #         ],
+    #     )
+
+
+type Island = tuple[list[Point], list[str]]
 
 
 DOWN = Point(0, 1)
